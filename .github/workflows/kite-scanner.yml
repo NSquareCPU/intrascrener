@@ -1,0 +1,26 @@
+name: Kite Scanner
+on:
+  workflow_dispatch:
+    inputs:
+      enctoken:
+        description: "Zerodha enctoken"
+        required: true
+      freq_mins:
+        description: "Frequency (15 / 30 / 60 / -1)"
+        default: "60"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run scanner
+        env:
+          ENCTOKEN:           ${{ github.event.inputs.enctoken }}
+          FREQ_MINS:          ${{ github.event.inputs.freq_mins }}
+          TELEGRAM_TOKEN:     ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_ID:  ${{ secrets.TELEGRAM_GROUP_ID }}
+        run: dotnet ./publish/KiteOptionsScanner.dll
