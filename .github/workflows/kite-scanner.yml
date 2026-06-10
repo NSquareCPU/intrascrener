@@ -11,7 +11,7 @@ on:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 380
+    timeout-minutes: 360
 
     steps:
       - name: Get files
