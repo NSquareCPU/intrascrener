@@ -1,26 +1,36 @@
 name: Kite Scanner
+
 on:
   workflow_dispatch:
     inputs:
       enctoken:
-        description: "Zerodha enctoken"
+        description: "Zerodha enctoken  (F12 -> Application -> Cookies -> enctoken)"
         required: true
-      freq_mins:
-        description: "Frequency (15 / 30 / 60 / -1)"
-        default: "60"
+        type: string
 
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
-    steps:
-      - uses: actions/checkout@v4
+    timeout-minutes: 380
 
-      - name: Run scanner
+    steps:
+      - name: Get files
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Run Kite Scanner
         env:
-          ENCTOKEN:           ${{ github.event.inputs.enctoken }}
-          FREQ_MINS:          ${{ github.event.inputs.freq_mins }}
-          TELEGRAM_TOKEN:     ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
-          TELEGRAM_GROUP_ID:  ${{ secrets.TELEGRAM_GROUP_ID }}
-        run: dotnet ./publish/KiteOptionsScanner.dll
+          ENCTOKEN:          ${{ github.event.inputs.enctoken }}
+          FREQ_MINS:         ${{ secrets.FREQ_MINS }}
+          TELEGRAM_TOKEN:    ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID:  ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
+        run: |
+          MAIN=$(ls ./publish/*.runtimeconfig.json | head -1 | sed 's/.runtimeconfig.json/.dll/')
+          echo "Launching: $MAIN"
+          dotnet "$MAIN"
+
